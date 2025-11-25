@@ -75,10 +75,11 @@ class M4C(BaseModel):
     def _build_obj_encoding(self):
         # object appearance feature: Faster R-CNN
         self.obj_faster_rcnn_fc7 = ImageEncoder(
-            encoder_type='finetune_faster_rcnn_fpn_fc7',
-            in_dim=2048,
-            weights_file='detectron/fc6/fc7_w.pkl',
-            bias_file='detectron/fc6/fc7_b.pkl',
+            # encoder_type='finetune_faster_rcnn_fpn_fc7',
+            encoder_type='default',
+            in_dim=320,
+            # weights_file='detectron/fc7_weight.npy',
+            # bias_file='detectron/fc7_bias.npy',
             model_data_dir=self.config["model_data_dir"]
         )
         # apply smaller lr to pretrained Faster R-CNN fc7
@@ -95,8 +96,10 @@ class M4C(BaseModel):
             4, self.mmt_config.hidden_size
         )
 
-        self.obj_feat_layer_norm = BertLayerNorm(self.mmt_config.hidden_size)
-        self.obj_bbox_layer_norm = BertLayerNorm(self.mmt_config.hidden_size)
+        self.obj_feat_layer_norm = nn.LayerNorm(self.mmt_config.hidden_size)
+        # self.obj_feat_layer_norm = BertLayerNorm(self.mmt_config.hidden_size)
+        self.obj_bbox_layer_norm = nn.LayerNorm(self.mmt_config.hidden_size)
+        # self.obj_bbox_layer_norm = BertLayerNorm(self.mmt_config.hidden_size)
         self.obj_drop = nn.Dropout(self.config.obj.dropout_prob)
 
     def _build_ocr_encoding(self):
@@ -119,9 +122,9 @@ class M4C(BaseModel):
         # OCR appearance feature: Faster R-CNN
         self.ocr_faster_rcnn_fc7 = ImageEncoder(
             encoder_type='finetune_faster_rcnn_fpn_fc7',
-            in_dim=2048,
-            weights_file='detectron/fc6/fc7_w.pkl',
-            bias_file='detectron/fc6/fc7_b.pkl',
+            in_dim=256,
+            weights_file='detectron/swin_w.npy',
+            bias_file=None,
             model_data_dir=self.config["model_data_dir"]
         )
         self.finetune_modules.append({
@@ -138,8 +141,10 @@ class M4C(BaseModel):
             4, self.mmt_config.hidden_size
         )
 
-        self.ocr_feat_layer_norm = BertLayerNorm(self.mmt_config.hidden_size)
-        self.ocr_bbox_layer_norm = BertLayerNorm(self.mmt_config.hidden_size)
+        self.ocr_feat_layer_norm = nn.LayerNorm(self.mmt_config.hidden_size)
+        # self.ocr_feat_layer_norm = BertLayerNorm(self.mmt_config.hidden_size)
+        self.ocr_bbox_layer_norm = nn.LayerNorm(self.mmt_config.hidden_size)
+        # self.ocr_bbox_layer_norm = BertLayerNorm(self.mmt_config.hidden_size)
         self.ocr_drop = nn.Dropout(self.config.ocr.dropout_prob)
 
 
@@ -200,7 +205,7 @@ class M4C(BaseModel):
             "anchor_pred": fwd_results["anchor_pred"],
             "graph_pred": fwd_results["graph_pred"],
             "ocr_mask": fwd_results["ocr_mask"]
-            }
+        }
         return results
 
     def _forward_txt_encoding(self, sample_list, fwd_results):
@@ -545,9 +550,12 @@ class PrevPredEmbeddings(nn.Module):
         self.position_embeddings = nn.Embedding(MAX_DEC_LENGTH, hidden_size)
         self.token_type_embeddings = nn.Embedding(MAX_TYPE_NUM, hidden_size)
 
-        self.ans_layer_norm = BertLayerNorm(hidden_size, eps=ln_eps)
-        self.ocr_layer_norm = BertLayerNorm(hidden_size, eps=ln_eps)
-        self.emb_layer_norm = BertLayerNorm(hidden_size, eps=ln_eps)
+        self.ans_layer_norm = nn.LayerNorm(hidden_size, eps=ln_eps)
+        # self.ans_layer_norm = BertLayerNorm(hidden_size, eps=ln_eps)
+        self.ocr_layer_norm = nn.LayerNorm(hidden_size, eps=ln_eps)
+        # self.ocr_layer_norm = BertLayerNorm(hidden_size, eps=ln_eps)
+        self.emb_layer_norm = nn.LayerNorm(hidden_size, eps=ln_eps)
+        # self.emb_layer_norm = BertLayerNorm(hidden_size, eps=ln_eps)
         self.emb_dropout = nn.Dropout(config.hidden_dropout_prob)
 
     def forward(self, ans_emb, ocr_emb, prev_inds):

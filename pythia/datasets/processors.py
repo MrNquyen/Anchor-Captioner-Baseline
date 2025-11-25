@@ -73,6 +73,7 @@ import multiprocessing
 import os
 import warnings
 from collections import Counter, defaultdict
+from icecream import ic
 
 import numpy as np
 import torch
@@ -395,6 +396,7 @@ class FastTextProcessor(VocabProcessor):
             needs_download = True
 
         model_file = self.config.model_file
+        model_file = ".vector_cache/wiki.vi.bin"
         model_file = os.path.join(get_pythia_root(), model_file)
 
         if not os.path.exists(model_file):
@@ -416,7 +418,7 @@ class FastTextProcessor(VocabProcessor):
         _is_main_process = is_main_process()
 
         model_file_path = os.path.join(
-            get_pythia_root(), ".vector_cache", "wiki.en.bin"
+            get_pythia_root(), ".vector_cache", "wiki.vi.bin"
         )
 
         if not _is_main_process:
@@ -951,7 +953,9 @@ class BertTokenizerProcessor(BaseProcessor):
     def __init__(self, config, *args, **kwargs):
         self.max_length = config.max_length
         self.bert_tokenizer = BertTokenizer.from_pretrained(
-            'bert-base-uncased')
+            '/datastore/npl/ViInfographicCaps/model/bert-base-uncased',
+            cache_dir=os.environ["TRANSFORMERS_CACHE"]
+        )
         assert self.bert_tokenizer.encode(self.bert_tokenizer.pad_token) == [0]
         self.get_qgen_inds = getattr(config, 'get_qgen_inds', False)
         if self.get_qgen_inds:

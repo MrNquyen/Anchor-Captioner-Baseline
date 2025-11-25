@@ -3,6 +3,7 @@ import os
 
 import torch
 import tqdm
+from icecream import ic
 
 from pythia.common.sample import Sample
 from pythia.datasets.base_dataset import BaseDataset
@@ -42,9 +43,10 @@ class VQA2Dataset(BaseDataset):
 
             all_image_feature_dirs = self.config.image_features[dataset_type]
             curr_image_features_dir = all_image_feature_dirs[imdb_file_index]
-            curr_image_features_dir = curr_image_features_dir.split(",")
+            curr_image_features_dir = curr_image_features_dir.split(", ")
             curr_image_features_dir = self._get_absolute_path(curr_image_features_dir)
 
+            ic(curr_image_features_dir)
             self.features_db = FeaturesDataset(
                 "coco",
                 directories=curr_image_features_dir,
@@ -52,7 +54,7 @@ class VQA2Dataset(BaseDataset):
                 max_features=self.features_max_len,
                 fast_read=self._should_fast_read,
                 imdb=self.imdb,
-                return_info=self._return_info,
+                return_info=self._return_info
             )
 
     def _get_absolute_path(self, paths):

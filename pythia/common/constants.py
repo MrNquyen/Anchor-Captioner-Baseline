@@ -4,7 +4,7 @@ import os
 
 imdb_version = 1
 FASTTEXT_WIKI_URL = (
-    "https://dl.fbaipublicfiles.com/pythia/pretrained_models/fasttext/wiki.en.bin"
+    "https://dl.fbaipublicfiles.com/pythia/pretrained_models/fasttext/wiki.vi.bin"
 )
 
 CLEVR_DOWNLOAD_URL = (

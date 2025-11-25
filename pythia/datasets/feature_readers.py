@@ -3,7 +3,8 @@ import os
 
 import numpy as np
 import torch
-
+from pythia.utils.general import load_npy
+from icecream import ic
 
 class FeatureReader:
     def __init__(self, base_path, depth_first, max_features=None):
@@ -63,7 +64,9 @@ class FeatureReader:
 
         if self.feat_reader is None:
             if self.ndim is None:
-                feat = np.load(image_feat_path)
+                feat = load_npy(image_feat_path)
+                if type(feat)==dict and "det_features" in feat.keys():
+                    feat = feat["det_features"]
                 self.ndim = feat.ndim
             self._init_reader()
 
@@ -72,12 +75,12 @@ class FeatureReader:
 
 class FasterRCNNFeatureReader:
     def read(self, image_feat_path):
-        return torch.from_numpy(np.load(image_feat_path)), None
+        return torch.from_numpy(load_npy(image_feat_path)), None
 
 
 class CHWFeatureReader:
     def read(self, image_feat_path):
-        feat = np.load(image_feat_path)
+        feat = load_npy(image_feat_path)
         assert feat.shape[0] == 1, "batch is not 1"
         feat = torch.from_numpy(feat.squeeze(0))
         return feat, None
@@ -85,7 +88,7 @@ class CHWFeatureReader:
 
 class Dim3FeatureReader:
     def read(self, image_feat_path):
-        tmp = np.load(image_feat_path)
+        tmp = load_npy(image_feat_path)
         _, _, c_dim = tmp.shape
         image_feature = torch.from_numpy(np.reshape(tmp, (-1, c_dim)))
         return image_feature, None
@@ -93,7 +96,7 @@ class Dim3FeatureReader:
 
 class HWCFeatureReader:
     def read(self, image_feat_path):
-        tmp = np.load(image_feat_path)
+        tmp = load_npy(image_feat_path)
         assert tmp.shape[0] == 1, "batch is not 1"
         _, _, _, c_dim = tmp.shape
         image_feature = torch.from_numpy(np.reshape(tmp, (-1, c_dim)))
@@ -107,31 +110,30 @@ class PaddedFasterRCNNFeatureReader:
         self.take_item = False
 
     def read(self, image_feat_path):
-        content = np.load(image_feat_path, allow_pickle=True)
+        content = load_npy(image_feat_path)
         info_path = "{}_info.npy".format(image_feat_path.split(".npy")[0])
         image_info = {}
 
         if os.path.exists(info_path):
-            image_info.update(np.load(info_path, allow_pickle=True).item())
+            image_info.update(load_npy(info_path))
 
         if self.first:
             self.first = False
-            if content.size == 1 and "image_feat" in content.item():
-                self.take_item = True
+            self.take_item = True
 
         image_feature = content
 
         if self.take_item:
-            item = content.item()
-            if "image_text" in item:
-                image_info["image_text"] = item["image_text"]
-                image_info["is_ocr"] = item["image_bbox_source"]
-                image_feature = item["image_feat"]
+            item = content
+            if "texts" in item:
+                image_info["image_text"] = item["texts"]
+                image_info["is_ocr"] = item["boxes"]
+                image_feature = item["det_features"]
 
-            if "info" in item:
-                if "image_text" in item["info"]:
-                    image_info.update(item["info"])
-                image_feature = item["feature"]
+            # if "info" in item:
+            #     if "image_text" in item["info"]:
+            #         image_info.update(item["info"])
+            #     image_feature = item["feature"]
 
         image_loc, image_dim = image_feature.shape
         tmp_image_feat = np.zeros((self.max_loc, image_dim), dtype=np.float32)
@@ -147,7 +149,7 @@ class PaddedFeatureRCNNWithBBoxesFeatureReader:
         self.max_loc = max_loc
 
     def read(self, image_feat_path):
-        image_feat_bbox = np.load(image_feat_path)
+        image_feat_bbox = load_npy(image_feat_path)
         image_boxes = image_feat_bbox.item().get("image_bboxes")
         tmp_image_feat = image_feat_bbox.item().get("image_feature")
         image_loc, image_dim = tmp_image_feat.shape

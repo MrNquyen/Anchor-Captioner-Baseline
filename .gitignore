@@ -1,0 +1,10 @@
+save
+data
+.eggs
+build
+pythia.egg-info
+tests
+cphoc.cpython-39-x86_64-linux-gnu.so
+pythia/.vector_cache/wiki.en.bin
+docs
+__pycache__

@@ -4,7 +4,7 @@ import re
 import torch
 from itertools import chain
 from collections import Counter
-
+from icecream import ic
 from pythia.utils.general import get_pythia_root
 
 SENTENCE_SPLIT_REGEX = re.compile(r"(\W+)")
@@ -111,6 +111,8 @@ class VocabDict:
             self.word_list = [self.UNK_TOKEN] + self.word_list
 
         self.word2idx_dict = {w: n_w for n_w, w in enumerate(self.word_list)}
+        # for item in list(self.word2idx_dict.items())[:10]:
+        #     ic(item)
 
         # String (word) to integer (index) dict mapping
         self.stoi = self.word2idx_dict

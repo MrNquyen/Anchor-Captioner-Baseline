@@ -15,6 +15,14 @@ from torch import nn
 
 from pythia.common.constants import DOWNLOAD_CHUNK_SIZE
 from pythia.utils.distributed_utils import get_world_size
+import numpy as np 
+
+def load_npy(file_path):
+    np_file = np.load(file_path, allow_pickle=True)
+    try:
+        return np_file.item()
+    except:
+        return np_file
 
 
 def lr_lambda_update(i_iter, cfg):

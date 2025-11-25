@@ -64,7 +64,7 @@ class BaseTrainer:
         self.load_optimizer()
         self.load_extras()
         if visualization_flag:
-            self.generator = GenerateWord('data/m4c_captioner_vocabs/textcaps/vocab_textcap_threshold_10.txt')
+            self.generator = GenerateWord("/datastore/npl/ViInfographicCaps/workspace/baseline/AnchorCaptioner/data/vocab.txt")
 
     def _init_process_group(self):
         training_parameters = self.config.training_parameters
